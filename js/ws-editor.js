@@ -7,6 +7,8 @@ import {
     isPdfFile,
     stripPdfExtension,
     capScale,
+    loadUnicodeFont,
+    isMarkdownFile,
 } from './pdf-utils.js';
 import { openPreviewModal } from './preview-modal.js';
 import { createFillableNdaSample, createConfidentialEditableSample } from './samples.js';
@@ -53,6 +55,7 @@ export function initEditorWorkspaces({
     sharedStageRoot,
     toast,
     switchToTab,
+    openMarkdown,
 }) {
     const state = {
         activeTab: 'fill', // 'fill' | 'redact'
@@ -2042,33 +2045,6 @@ export function initEditorWorkspaces({
         return true;
     }
 
-    function loadScriptOnce(src) {
-        return new Promise((resolve, reject) => {
-            const el = document.createElement('script');
-            el.src = src;
-            el.onload = () => resolve();
-            el.onerror = () => reject(new Error(`Could not load ${src}`));
-            document.head.appendChild(el);
-        });
-    }
-
-    // fontkit (~750 KB) and Noto Sans (~200 KB) are only fetched the first time a field needs them.
-    let unicodeFontPromise = null;
-    function loadUnicodeFont() {
-        if (!unicodeFontPromise) {
-            unicodeFontPromise = (async () => {
-                if (!window.fontkit) await loadScriptOnce('./vendor/fontkit.umd.min.js');
-                const res = await fetch('./vendor/fonts/NotoSans-Regular.ttf');
-                if (!res.ok) throw new Error('Could not load the Unicode font.');
-                return { fontkit: window.fontkit, bytes: new Uint8Array(await res.arrayBuffer()) };
-            })().catch((err) => {
-                unicodeFontPromise = null;
-                throw err;
-            });
-        }
-        return unicodeFontPromise;
-    }
-
     // Text fields whose values the standard fonts can't encode (e.g. "₹") get appearances drawn
     // with an embedded, subset Noto Sans. Without this, pdf-lib throws "WinAnsi cannot encode"
     // when it generates appearances and the whole export fails.
@@ -2420,6 +2396,11 @@ export function initEditorWorkspaces({
     // File ingestion bindings
     const handleInputChange = async (fileList) => {
         const file = Array.from(fileList || []).find(isPdfFile);
+        const markdown = Array.from(fileList || []).filter(isMarkdownFile);
+        if (!file && markdown.length) {
+            openMarkdown(markdown);
+            return;
+        }
         if (!file) {
             toast('Please select a .pdf file.', 'warn');
             return;
