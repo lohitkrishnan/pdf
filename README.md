@@ -26,6 +26,12 @@ A 100% client-side, zero-upload browser PDF studio designed to run as a static G
    - **Select & Edit Existing PDF Text In-Place:** Click any text span or drag across words to edit inline with automatic background-mask color sampling, ink color matching, and font style detection, plus Restore Original and Undo/Redo.
    - Add freeform text overlays, one-click `✓ Verified (YYYY-MM-DD)` stamps, whiteout masks, and **Confidential Redactions** with **200 DPI JPEG Burn-In Sanitization** (leaving untouched pages 100% vector while scrubbing metadata).
 
+5. **Markdown to PDF**
+   - Turns one or more `.md` files into PDFs (A4 or US Letter, optional page numbers): headings, nested and task lists, tables, quotes, code blocks, links, in-page links and basic HTML.
+   - Pictures: add the image files together with the `.md` file and they are matched by name. Pictures on the web are never downloaded, so nothing leaves the browser; they appear as a link.
+   - Text is real, selectable text. Scripts the bundled fonts don't cover (Malayalam, Hindi, Chinese, emoji and so on) are painted with the device's own fonts and placed as pictures, so they look right but can't be selected or searched.
+   - Merge, Split & Pages also accepts `.md` files, and `.md` files dropped on the other tools open here.
+
 ## Local Development
 
 Serve the folder over HTTP (required for ES modules and WebAssembly):
@@ -50,7 +56,7 @@ Pages redeploys in a minute or two.
 
 ## Offline use and installing
 
-`sw.js` is a service worker that caches the app (about 5.4 MB) on the first visit, so after that
+`sw.js` is a service worker that caches the app (about 5.6 MB) on the first visit, so after that
 PDF Studio opens and every feature works with no internet connection. `manifest.webmanifest`
 lets browsers offer **Install** (Chrome, Edge, Android) or **Add to Home Screen** (Safari).
 Only the app's own files are cached; PDFs the user opens are never stored.
@@ -88,8 +94,9 @@ To link it from the homepage (`lohitkrishnan.com/index.html`), use the same sect
 | `pdf-lib.min.js` | pdf-lib | MIT |
 | `pdf.min.mjs`, `pdf.worker.min.mjs` | PDF.js | Apache-2.0 |
 | `jspdf.umd.min.js` | jsPDF | MIT |
-| `fontkit.umd.min.js` | @pdf-lib/fontkit 1.1.1 (loaded only when a form field needs a Unicode font) | MIT |
-| `fonts/NotoSans-Regular.ttf` | Noto Sans, trimmed to Latin, Greek, Cyrillic, punctuation and currency symbols (used for form fields containing characters like ₹) | SIL Open Font License 1.1, see `fonts/OFL.txt` |
+| `marked.esm.js` | marked 18.4.4 (source map comment removed) | MIT |
+| `fontkit.umd.min.js` | @pdf-lib/fontkit 1.1.1 (loaded only when a form field or Markdown file needs a Unicode font) | MIT |
+| `fonts/NotoSans-Regular.ttf` | Noto Sans, trimmed to Latin, Greek, Cyrillic, punctuation and currency symbols (used for form fields and Markdown files containing characters like ₹) | SIL Open Font License 1.1, see `fonts/OFL.txt` |
 | `fonts/Lora-Variable.woff` (top-level `fonts/` folder) | Lora, the headings font shared with lohitkrishnan.com | SIL Open Font License 1.1 |
 
 ## Licence

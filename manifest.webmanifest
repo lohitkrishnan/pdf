@@ -1,7 +1,7 @@
 {
     "name": "PDF Studio",
     "short_name": "PDF Studio",
-    "description": "Lock, unlock, compress, merge, split, fill, sign, edit and redact PDFs on your device.",
+    "description": "Lock, unlock, compress, merge, split, fill, sign, edit and redact PDFs, and turn Markdown into PDF, on your device.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
@@ -50,7 +50,10 @@
                         ".jpg",
                         ".jpeg",
                         ".png",
-                        ".webp"
+                        ".webp",
+                        "text/markdown",
+                        ".md",
+                        ".markdown"
                     ]
                 }
             ]

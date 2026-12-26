@@ -5,7 +5,7 @@
 // old one and takes over only when the user chooses to reload, so work in progress is safe.
 
 const CACHE_PREFIX = 'lk-pdf-studio-';
-const VERSION = 'b7e29c0782d9';
+const VERSION = '9315e262eb03';
 const FILES = [
     './',
     './css/app.css',
@@ -14,6 +14,7 @@ const FILES = [
     './img/icon-192.png',
     './img/icon-512.png',
     './js/app.js',
+    './js/markdown-pdf.js',
     './js/mobile.js',
     './js/pdf-utils.js',
     './js/phone-editor.js',
@@ -21,6 +22,7 @@ const FILES = [
     './js/qpdf-engine.js',
     './js/samples.js',
     './js/ws-editor.js',
+    './js/ws-markdown.js',
     './js/ws-organizer.js',
     './js/ws-security.js',
     './js/zip.js',
@@ -28,6 +30,7 @@ const FILES = [
     './vendor/fontkit.umd.min.js',
     './vendor/fonts/NotoSans-Regular.ttf',
     './vendor/jspdf.umd.min.js',
+    './vendor/marked.esm.js',
     './vendor/pdf-lib.min.js',
     './vendor/pdf.min.mjs',
     './vendor/pdf.worker.min.mjs',

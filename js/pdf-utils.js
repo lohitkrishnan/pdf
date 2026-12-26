@@ -243,3 +243,34 @@ export function isImageFile(file) {
         /\.(png|jpe?g|webp)$/i.test(file.name || '')
     );
 }
+
+export function isMarkdownFile(file) {
+    return Boolean(file) && (/^text\/(x-)?markdown$/i.test(file.type || '') || /\.(md|markdown|mdown|mkd)$/i.test(file.name || ''));
+}
+
+function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = src;
+        el.onload = () => resolve();
+        el.onerror = () => reject(new Error(`Could not load ${src}`));
+        document.head.appendChild(el);
+    });
+}
+
+// fontkit (~750 KB) and Noto Sans (~200 KB) are only fetched the first time something needs them.
+let unicodeFontPromise = null;
+export function loadUnicodeFont() {
+    if (!unicodeFontPromise) {
+        unicodeFontPromise = (async () => {
+            if (!window.fontkit) await loadScriptOnce('./vendor/fontkit.umd.min.js');
+            const res = await fetch('./vendor/fonts/NotoSans-Regular.ttf');
+            if (!res.ok) throw new Error('Could not load the Unicode font.');
+            return { fontkit: window.fontkit, bytes: new Uint8Array(await res.arrayBuffer()) };
+        })().catch((err) => {
+            unicodeFontPromise = null;
+            throw err;
+        });
+    }
+    return unicodeFontPromise;
+}

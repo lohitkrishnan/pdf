@@ -7,12 +7,13 @@ import {
     readFileBytes,
     isPdfFile,
     stripPdfExtension,
+    isMarkdownFile,
 } from './pdf-utils.js';
 import { openPreviewModal } from './preview-modal.js';
 import { createZip } from './zip.js';
 import { createEncryptedSample } from './samples.js';
 
-export function initSecurityWorkspace({ root, toast, handoffToOrganizer, handoffToEditor }) {
+export function initSecurityWorkspace({ root, toast, handoffToOrganizer, handoffToEditor, openMarkdown }) {
     const state = {
         mode: 'unlock', // 'unlock' | 'lock'
         items: [], // { id, name, bytes, info, passwordOverride, status, error, outputBytes, outputName, outputPassword }
@@ -253,6 +254,11 @@ export function initSecurityWorkspace({ root, toast, handoffToOrganizer, handoff
 
     async function handleFiles(fileList) {
         const files = Array.from(fileList || []).filter(isPdfFile);
+        const markdown = Array.from(fileList || []).filter(isMarkdownFile);
+        if (files.length === 0 && markdown.length > 0) {
+            openMarkdown(markdown);
+            return;
+        }
         if (files.length === 0) {
             toast('Please drop or select one or more .pdf files.', 'warn');
             return;

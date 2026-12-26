@@ -8,6 +8,7 @@ import {
     parsePageRange,
     isPdfFile,
     isImageFile,
+    isMarkdownFile,
     stripPdfExtension,
     capScale,
     MAX_CANVAS_PIXELS,
@@ -15,6 +16,7 @@ import {
 import { openPreviewModal } from './preview-modal.js';
 import { createZip, crc32 } from './zip.js';
 import { createOrganizerSamples } from './samples.js';
+import { markdownToPdf, readMarkdownFile } from './markdown-pdf.js';
 
 export function initOrganizerWorkspace({ root, toast, handoffToEditor }) {
     const state = {
@@ -546,9 +548,9 @@ export function initOrganizerWorkspace({ root, toast, handoffToEditor }) {
 
     async function handleFiles(fileList) {
         const files = Array.from(fileList || []);
-        const valid = files.filter((f) => isPdfFile(f) || isImageFile(f));
+        const valid = files.filter((f) => isPdfFile(f) || isImageFile(f) || isMarkdownFile(f));
         if (valid.length === 0) {
-            toast('Drop or select .pdf, .png, .jpg, or .webp files.', 'warn');
+            toast('Drop or select .pdf, .png, .jpg, .webp or .md files.', 'warn');
             return;
         }
 
@@ -560,6 +562,10 @@ export function initOrganizerWorkspace({ root, toast, handoffToEditor }) {
                 if (isImageFile(file)) {
                     const pdfBytes = await imageFileToPdfBytes(file);
                     await ingestPdfBytes(file.name, pdfBytes);
+                } else if (isMarkdownFile(file)) {
+                    // No page numbers: these pages may land anywhere in the merged file.
+                    const { bytes } = await markdownToPdf(await readMarkdownFile(file), { pageNumbers: false, fallbackTitle: file.name });
+                    await ingestPdfBytes(file.name.replace(/\.[^.]+$/, '.pdf'), bytes);
                 } else {
                     const rawBytes = await readFileBytes(file);
                     await ingestPdfBytes(file.name, rawBytes);

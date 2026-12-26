@@ -1,6 +1,8 @@
 import { initSecurityWorkspace } from './ws-security.js';
 import { initOrganizerWorkspace } from './ws-organizer.js';
 import { initEditorWorkspaces } from './ws-editor.js';
+import { initMarkdownWorkspace } from './ws-markdown.js';
+import { isMarkdownFile, isImageFile } from './pdf-utils.js';
 import { initMobileCta, wireCameraButtons, initToolSwitcher, takeSharedFiles, chooseTool } from './mobile.js';
 import { initPhoneEditor } from './phone-editor.js';
 
@@ -51,6 +53,7 @@ function initApp() {
     const navBtns = document.querySelectorAll('.js-nav-tab');
     const secPanel = document.getElementById('ws-security');
     const orgPanel = document.getElementById('ws-organizer');
+    const mdPanel = document.getElementById('ws-markdown');
     const edShell = document.getElementById('ws-editor-shell');
     const fillSidebar = document.getElementById('ws-fill-sidebar');
     const redactSidebar = document.getElementById('ws-redact-sidebar');
@@ -73,6 +76,7 @@ function initApp() {
 
         secPanel.hidden = tab !== 'security';
         orgPanel.hidden = tab !== 'organizer';
+        mdPanel.hidden = tab !== 'markdown';
         const isEditor = tab === 'fill' || tab === 'redact';
         edShell.hidden = !isEditor;
 
@@ -83,9 +87,16 @@ function initApp() {
         }
     }
 
+    // Markdown dropped on a tool that only works on PDFs is converted first.
+    const openMarkdown = (files) => {
+        switchToTab('markdown');
+        markdownWs.handleFiles(files);
+    };
+
     const securityWs = initSecurityWorkspace({
         root: secPanel,
         toast,
+        openMarkdown,
         handoffToOrganizer: async (entries) => {
             switchToTab('organizer');
             await organizerWs.ingestHandoff(entries);
@@ -112,6 +123,21 @@ function initApp() {
         sharedStageRoot: edStageRoot,
         toast,
         switchToTab,
+        openMarkdown,
+    });
+
+    const markdownWs = initMarkdownWorkspace({
+        root: mdPanel,
+        toast,
+        handoffToOrganizer: async (entries) => {
+            switchToTab('organizer');
+            await organizerWs.ingestHandoff(entries);
+            toast(`Handed off ${entries.length} PDF${entries.length === 1 ? '' : 's'} to Merge / Split.`, 'ok');
+        },
+        handoffToEditor: async (entry) => {
+            await editorWs.loadPdf(entry);
+            toast(`Loaded "${entry.name}" in Fill, Edit & Sign.`, 'ok');
+        },
     });
 
     initPhoneEditor({ shell: edShell, fillSidebar, redactSidebar, editor: editorWs, toast });
@@ -146,6 +172,8 @@ function initApp() {
             securityWs.handleFiles(files);
         } else if (activeTab === 'organizer') {
             organizerWs.handleFiles(files);
+        } else if (activeTab === 'markdown') {
+            markdownWs.handleFiles(files);
         } else {
             editorWs.handleFiles(files);
         }
@@ -162,6 +190,10 @@ function initApp() {
         const files = await takeSharedFiles('lk-pdf-studio-shared');
         if (!files.length) return;
         const pdfs = files.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+        if (!pdfs.length && files.some(isMarkdownFile)) {
+            openMarkdown(files.filter((f) => isMarkdownFile(f) || isImageFile(f)));
+            return;
+        }
         if (!pdfs.length) {
             // Only images: the page organiser turns them into PDF pages.
             switchToTab('organizer');

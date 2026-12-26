@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDF Studio — Lohit Krishnan</title>
-    <meta name="description" content="100% client-side browser PDF editor: lock, unlock, compress, merge, split, fill forms, sign, edit PDF text, and burn-in redact locally." />
+    <meta name="description" content="100% client-side browser PDF editor: lock, unlock, compress, merge, split, fill forms, sign, edit PDF text, burn-in redact, and turn Markdown into PDF locally." />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23faf8f3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' font-weight='700' fill='%23e07b00'%3EP%3C/text%3E%3C/svg%3E" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -58,6 +58,9 @@
             </button>
             <button type="button" role="tab" id="tab-redact" class="ws-tab js-nav-tab" data-tab="redact" aria-selected="false" aria-controls="ws-editor-shell" tabindex="-1">
                 <span class="tab-num">4</span> Edit Text, Overlay &amp; Redact
+            </button>
+            <button type="button" role="tab" id="tab-markdown" class="ws-tab js-nav-tab" data-tab="markdown" aria-selected="false" aria-controls="ws-markdown" tabindex="-1">
+                <span class="tab-num">5</span> Markdown to PDF
             </button>
         </nav>
     </header>
@@ -237,7 +240,7 @@
                         <div class="dropzone-header">
                             <div>
                                 <h2 class="panel-title">Visual Page Organizer</h2>
-                                <p class="panel-sub">Combine PDFs &amp; images (<code>.png</code>, <code>.jpg</code>, <code>.webp</code>). Owner-locked PDFs unlock automatically.</p>
+                                <p class="panel-sub">Combine PDFs, images (<code>.png</code>, <code>.jpg</code>, <code>.webp</code>) &amp; Markdown (<code>.md</code>). Owner-locked PDFs unlock automatically.</p>
                             </div>
                             <div class="header-btn-group">
                                 <button type="button" class="btn btn-secondary btn-sm touch-only" data-camera-for="org-file-input">Take photo of a page</button>
@@ -247,9 +250,9 @@
                         </div>
 
                         <div id="org-dropzone" class="dropzone" tabindex="0" role="button">
-                            <input type="file" id="org-file-input" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" multiple hidden />
+                            <input type="file" id="org-file-input" accept=".pdf,.png,.jpg,.jpeg,.webp,.md,.markdown,text/markdown,application/pdf,image/png,image/jpeg,image/webp" multiple hidden />
                             <div class="dropzone-prompt">
-                                <strong>Drop PDFs or Images here</strong> to append pages into the grid
+                                <strong>Drop PDFs, images or Markdown here</strong> to append pages into the grid
                             </div>
                         </div>
 
@@ -533,6 +536,57 @@
                         <div id="ed-stage-pages" class="ed-stage-pages" hidden></div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- WORKSPACE 5: Markdown to PDF -->
+        <section id="ws-markdown" class="workspace-panel" role="tabpanel" aria-labelledby="tab-markdown" hidden>
+            <div class="ws-grid-2col">
+                <div class="ws-main-col">
+                    <div class="panel-card">
+                        <div class="dropzone-header">
+                            <div>
+                                <h2 class="panel-title">Markdown to PDF</h2>
+                                <p class="panel-sub">Turn <code>.md</code> files into PDFs with headings, lists, tables, code and links.</p>
+                            </div>
+                            <div class="header-btn-group">
+                                <button type="button" id="md-sample-btn" class="btn btn-secondary btn-sm">Try a Sample</button>
+                                <button type="button" id="md-clear-btn" class="btn btn-ghost btn-sm" disabled>Clear</button>
+                            </div>
+                        </div>
+
+                        <div id="md-dropzone" class="dropzone" tabindex="0" role="button">
+                            <input type="file" id="md-file-input" accept=".md,.markdown,.mdown,.mkd,text/markdown,.png,.jpg,.jpeg,.webp,.gif,.svg" multiple hidden />
+                            <div class="dropzone-prompt">
+                                <strong>Drop Markdown files here</strong> or click to browse. If a file uses pictures, add those too.
+                            </div>
+                        </div>
+
+                        <div id="md-empty-state" class="empty-state">No files yet. Each file you add becomes its own PDF.</div>
+                        <div id="md-list" class="queue-list"></div>
+                    </div>
+                </div>
+
+                <aside class="ws-side-col">
+                    <div class="panel-card sticky-panel form-stack">
+                        <div class="field-group">
+                            <label class="field-label" for="md-page-size">Page Size</label>
+                            <select id="md-page-size" class="input">
+                                <option value="a4" selected>A4</option>
+                                <option value="letter">US Letter</option>
+                            </select>
+                        </div>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="md-page-numbers" checked />
+                            <span>Page numbers</span>
+                        </label>
+                        <div class="btn-stack">
+                            <button type="button" id="md-download-btn" class="btn btn-primary btn-block" data-mobile-cta disabled>Download PDF</button>
+                            <button type="button" id="md-send-organizer-btn" class="btn btn-secondary btn-block" disabled>Send to Merge / Split</button>
+                            <button type="button" id="md-send-editor-btn" class="btn btn-ghost btn-block" disabled>Send to Edit / Fill / Sign →</button>
+                        </div>
+                    </div>
+                </aside>
             </div>
         </section>
     </main>
